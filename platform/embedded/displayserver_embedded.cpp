@@ -10,7 +10,9 @@
 #include "core/io/image.h"
 #include "drivers/gles3/rasterizer_gles3.h"
 
+#ifndef __APPLE__
 #include <EGL/egl.h> // 或者使用宿主提供的GL接口
+#endif
 
 template <typename T>
 static void embedded_set_modifiers(const Ref<T> &p_event, uint32_t p_modifiers) {

@@ -15,7 +15,7 @@ def get_name():
 
 
 def can_build():
-    if os.name != "posix" or sys.platform == "darwin":
+    if os.name != "posix":
         return False
 
     pkgconf_error = os.system("pkg-config --version > /dev/null")
@@ -29,12 +29,18 @@ def can_build():
 def get_opts():
     from SCons.Variables import BoolVariable, EnumVariable
 
-    deps_folder = os.environ.get("GODOT_DEPS_FOLDER", os.path.join(os.getcwd(), "godot-deps"))
+    deps_folder = os.environ.get("GODOT_DEPS_FOLDER", os.path.join(os.getcwd(), "bin", "build_deps"))
 
     return [
         EnumVariable("linker", "Linker program", "default", ["default", "bfd", "gold", "lld", "mold"], ignorecase=2),
         BoolVariable("use_llvm", "Use the LLVM compiler", False),
         BoolVariable("use_static_cpp", "Link libgcc and libstdc++ statically for better portability", True),
+        BoolVariable("angle", "Enable the ANGLE rendering driver for OpenGL ES 3.0 on supported platforms", True),
+        (
+            "angle_libs",
+            "Path to the ANGLE static libraries",
+            os.path.join(deps_folder, "angle"),
+        ),
         BoolVariable("use_coverage", "Test Godot coverage", False),
         BoolVariable("use_ubsan", "Use LLVM/GCC compiler undefined behavior sanitizer (UBSAN)", False),
         BoolVariable("use_asan", "Use LLVM/GCC compiler address sanitizer (ASAN)", False),
@@ -465,6 +471,33 @@ def configure(env: "SConsEnvironment"):
 
     if env["opengl3"]:
         env.Append(CPPDEFINES=["GLES3_ENABLED"])
+        if sys.platform == "darwin" and env["angle"]:
+            # macOS 没有原生 GLES/EGL,通过 ANGLE(GLES -> Metal)提供,与 platform/macos 相同做法。
+            angle_path = env["angle_libs"] + "-" + env["arch"] + "-macos"
+            if not os.path.exists(angle_path):
+                angle_path = env["angle_libs"]
+            if os.path.exists(angle_path):
+                env.Prepend(CPPPATH=["#thirdparty/angle/include"])
+                env.AppendUnique(CPPDEFINES=["ANGLE_ENABLED", "EGL_STATIC"])
+                env.Append(LINKFLAGS=["-L" + angle_path])
+                env.Append(LINKFLAGS=["-lANGLE.macos." + env["arch"]])
+                env.Append(LINKFLAGS=["-lEGL.macos." + env["arch"]])
+                env.Append(LINKFLAGS=["-lGLES.macos." + env["arch"]])
+                env.Append(LINKFLAGS=["-framework", "Metal"])
+                env.Append(LINKFLAGS=["-framework", "IOSurface"])
+                env.Append(LINKFLAGS=["-framework", "QuartzCore"])
+                env.Append(LINKFLAGS=["-framework", "CoreFoundation"])
+                env.Append(LINKFLAGS=["-framework", "CoreGraphics"])
+                env.Append(LINKFLAGS=["-framework", "IOKit"])
+                env.Append(LINKFLAGS=["-framework", "Foundation"])
+                env.Append(LINKFLAGS=["-framework", "AppKit"])
+            else:
+                print_warning(
+                    "The ANGLE rendering driver requires dependencies to be installed.\n"
+                    f"You can install them by running `python {os.path.join('misc', 'scripts', 'install_angle.py')}`.\n"
+                    "Alternatively, disable this driver by compiling with `angle=no` explicitly."
+                )
+                env["angle"] = False
 
     env.Append(LIBS=["pthread"])
     env.Append(CPPDEFINES=["EMBEDDED_ENABLED", "UNIX_ENABLED"])
@@ -488,7 +521,7 @@ def configure(env: "SConsEnvironment"):
         env.Append(LINKFLAGS=["-lkvm"])
 
     # Link those statically for portability
-    if env["use_static_cpp"]:
+    if env["use_static_cpp"] and sys.platform != "darwin":
         env.Append(LINKFLAGS=["-static-libgcc", "-static-libstdc++"])
         if env["use_llvm"] and platform.system() != "FreeBSD":
             env["LINKCOM"] = env["LINKCOM"] + " -l:libatomic.a"
