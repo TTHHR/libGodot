@@ -1,0 +1,311 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A1000000000000000000010 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000007 /* main.m */; };
+		A1000000000000000000011 /* GodotIOSAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000009 /* GodotIOSAppDelegate.m */; };
+		A1000000000000000000012 /* GodotIOSViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000B /* GodotIOSViewController.mm */; };
+		A1000000000000000000013 /* GodotEAGLView.m in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000D /* GodotEAGLView.m */; };
+		A1000000000000000000014 /* game in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000F /* testProj */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A1000000000000000000004 /* GodotIOSDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GodotIOSDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000000000000000000005 /* libgodot.embedded.template_debug.dev.arm64.llvm.ios.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libgodot.embedded.template_debug.dev.arm64.llvm.ios.a; path = ../../bin/libgodot.embedded.template_debug.dev.arm64.llvm.ios.a; sourceTree = "<group>"; };
+		A1000000000000000000007 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		A1000000000000000000008 /* GodotIOSAppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GodotIOSAppDelegate.h; sourceTree = "<group>"; };
+		A1000000000000000000009 /* GodotIOSAppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GodotIOSAppDelegate.m; sourceTree = "<group>"; };
+		A100000000000000000000A /* GodotIOSViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GodotIOSViewController.h; sourceTree = "<group>"; };
+		A100000000000000000000B /* GodotIOSViewController.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GodotIOSViewController.mm; sourceTree = "<group>"; };
+		A100000000000000000000C /* GodotEAGLView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GodotEAGLView.h; sourceTree = "<group>"; };
+		A100000000000000000000D /* GodotEAGLView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GodotEAGLView.m; sourceTree = "<group>"; };
+		A100000000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A100000000000000000000F /* testProj */ = {isa = PBXFileReference; lastKnownFileType = folder; name = testProj; path = "../../testProj"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A1000000000000000000016 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A1000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000006 /* GodotIOSDemo */,
+				A1000000000000000000005 /* libgodot.embedded.template_debug.dev.arm64.llvm.ios.a */,
+				A1000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000004 /* GodotIOSDemo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1000000000000000000006 /* GodotIOSDemo */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000007 /* main.m */,
+				A1000000000000000000008 /* GodotIOSAppDelegate.h */,
+				A1000000000000000000009 /* GodotIOSAppDelegate.m */,
+				A100000000000000000000A /* GodotIOSViewController.h */,
+				A100000000000000000000B /* GodotIOSViewController.mm */,
+				A100000000000000000000C /* GodotEAGLView.h */,
+				A100000000000000000000D /* GodotEAGLView.m */,
+				A100000000000000000000E /* Info.plist */,
+				A100000000000000000000F /* testProj */,
+			);
+			path = GodotIOSDemo;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A1000000000000000000018 /* GodotIOSDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A100000000000000000001A /* Build configuration list for PBXNativeTarget "GodotIOSDemo" */;
+			buildPhases = (
+				A1000000000000000000015 /* Sources */,
+				A1000000000000000000016 /* Frameworks */,
+				A1000000000000000000017 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GodotIOSDemo;
+			productName = GodotIOSDemo;
+			productReference = A1000000000000000000004 /* GodotIOSDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					A1000000000000000000018 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = A1000000000000000000019 /* Build configuration list for PBXProject "GodotIOSDemo" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A1000000000000000000002;
+			productRefGroup = A1000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1000000000000000000018 /* GodotIOSDemo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A1000000000000000000017 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000000000000000000014 /* game in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A1000000000000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000000000000000000010 /* main.m in Sources */,
+				A1000000000000000000011 /* GodotIOSAppDelegate.m in Sources */,
+				A1000000000000000000012 /* GodotIOSViewController.mm in Sources */,
+				A1000000000000000000013 /* GodotEAGLView.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A100000000000000000001B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		A100000000000000000001C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
+		A100000000000000000001D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U52LWZ39N9;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"GLES_SILENCE_DEPRECATION=1",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../platform/embedded",
+					"$(SRCROOT)/../../thirdparty/glad",
+				);
+				INFOPLIST_FILE = GodotIOSDemo/Info.plist;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../bin/libgodot.embedded.template_debug.dev.arm64.llvm.ios.a",
+					"-ObjC",
+					"-lc++",
+					"-framework",
+					Foundation,
+					"-framework",
+					UIKit,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					OpenGLES,
+					"-framework",
+					CoreGraphics,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					AVFoundation,
+					"-framework",
+					CoreMotion,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.GodotIOSDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A100000000000000000001E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U52LWZ39N9;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"GLES_SILENCE_DEPRECATION=1",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../platform/embedded",
+					"$(SRCROOT)/../../thirdparty/glad",
+				);
+				INFOPLIST_FILE = GodotIOSDemo/Info.plist;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../bin/libgodot.embedded.template_debug.dev.arm64.llvm.ios.a",
+					"-ObjC",
+					"-lc++",
+					"-framework",
+					Foundation,
+					"-framework",
+					UIKit,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					OpenGLES,
+					"-framework",
+					CoreGraphics,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					AVFoundation,
+					"-framework",
+					CoreMotion,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.GodotIOSDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1000000000000000000019 /* Build configuration list for PBXProject "GodotIOSDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000001B /* Debug */,
+				A100000000000000000001C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A100000000000000000001A /* Build configuration list for PBXNativeTarget "GodotIOSDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000001D /* Debug */,
+				A100000000000000000001E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A1000000000000000000001 /* Project object */;
+}

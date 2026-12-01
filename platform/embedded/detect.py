@@ -65,6 +65,9 @@ def get_opts():
             "Path to the AccessKit C SDK",
             os.path.join(deps_folder, "accesskit"),
         ),
+        BoolVariable("ios", "Build the embedded library with the iOS toolchain", False),
+        ("ios_toolchain_path", "Path to the Apple toolchain used for iOS", ""),
+        ("ios_sdk_path", "Path to the iPhoneOS SDK", ""),
     ]
 
 
@@ -87,6 +90,30 @@ def get_flags():
 
 def configure(env: "SConsEnvironment"):
     env.Prepend(CPPPATH=["#platform/embedded"])
+
+    if env["ios"]:
+        import subprocess
+
+        toolchain = env["ios_toolchain_path"]
+        if not toolchain:
+            toolchain = subprocess.check_output(
+                ["xcrun", "--sdk", "iphoneos", "--show-toolchain-path"], text=True
+            ).strip()
+        sdk = env["ios_sdk_path"]
+        if not sdk:
+            sdk = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"], text=True).strip()
+        triple = "arm64-apple-ios15.0"
+
+        env["APPLE_TOOLCHAIN_PATH"] = toolchain
+        env["CC"] = toolchain + "/usr/bin/clang"
+        env["CXX"] = toolchain + "/usr/bin/clang++"
+        env["AR"] = toolchain + "/usr/bin/ar"
+        env["RANLIB"] = toolchain + "/usr/bin/ranlib"
+        env.Append(CCFLAGS=["-target", triple, "-isysroot", sdk])
+        env.Append(ASFLAGS=["-target", triple, "-isysroot", sdk])
+        env.Append(CPPDEFINES=["APPLE_EMBEDDED_ENABLED"])
+        env.extra_suffix = ".ios" + env.extra_suffix
+
     env.Append(
         CPPDEFINES=[
             "LINUXBSD_ENABLED",
@@ -99,7 +126,8 @@ def configure(env: "SConsEnvironment"):
         print("Building shared library.")
         env.Append(CCFLAGS=["-fPIC"])  # 对所有 C/C++ 文件生效
         env.Append(CXXFLAGS=["-fPIC"])
-        env.Append(LINKFLAGS=["-shared", "-fPIC"])  # 链接时也启用
+        if not env["ios"]:
+            env.Append(LINKFLAGS=["-shared", "-fPIC"])  # 链接时也启用
     else:
         print("Building bin.")
     # Validate arch.
@@ -108,7 +136,7 @@ def configure(env: "SConsEnvironment"):
 
     ## Build type
 
-    if env.dev_build:
+    if env.dev_build and not env["ios"]:
         # This is needed for our crash handler to work properly.
         # gdb works fine without it though, so maybe our crash handler could too.
         env.Append(LINKFLAGS=["-rdynamic"])
@@ -472,39 +500,46 @@ def configure(env: "SConsEnvironment"):
     if env["opengl3"]:
         env.Append(CPPDEFINES=["GLES3_ENABLED"])
         if sys.platform == "darwin" and env["angle"]:
-            # macOS 没有原生 GLES/EGL,通过 ANGLE(GLES -> Metal)提供,与 platform/macos 相同做法。
-            angle_path = env["angle_libs"] + "-" + env["arch"] + "-macos"
-            if not os.path.exists(angle_path):
-                angle_path = env["angle_libs"]
-            if os.path.exists(angle_path):
+            if env["ios"]:
+                # iOS 由宿主创建原生 EAGL GLES3 context。这里只借用 ANGLE 的 EGL 头,
+                # 让平台走 GLAD GLES2 路径,不链接任何 macOS ANGLE 静态库。
                 env.Prepend(CPPPATH=["#thirdparty/angle/include"])
                 env.AppendUnique(CPPDEFINES=["ANGLE_ENABLED", "EGL_STATIC"])
-                env.Append(LINKFLAGS=["-L" + angle_path])
-                env.Append(LINKFLAGS=["-lANGLE.macos." + env["arch"]])
-                env.Append(LINKFLAGS=["-lEGL.macos." + env["arch"]])
-                env.Append(LINKFLAGS=["-lGLES.macos." + env["arch"]])
-                env.Append(LINKFLAGS=["-framework", "Metal"])
-                env.Append(LINKFLAGS=["-framework", "IOSurface"])
-                env.Append(LINKFLAGS=["-framework", "QuartzCore"])
-                env.Append(LINKFLAGS=["-framework", "CoreFoundation"])
-                env.Append(LINKFLAGS=["-framework", "CoreGraphics"])
-                env.Append(LINKFLAGS=["-framework", "IOKit"])
-                env.Append(LINKFLAGS=["-framework", "Foundation"])
-                env.Append(LINKFLAGS=["-framework", "AppKit"])
             else:
-                print_warning(
-                    "The ANGLE rendering driver requires dependencies to be installed.\n"
-                    f"You can install them by running `python {os.path.join('misc', 'scripts', 'install_angle.py')}`.\n"
-                    "Alternatively, disable this driver by compiling with `angle=no` explicitly."
-                )
-                env["angle"] = False
+                # macOS 没有原生 GLES/EGL,通过 ANGLE(GLES -> Metal)提供,与 platform/macos 相同做法。
+                angle_path = env["angle_libs"] + "-" + env["arch"] + "-macos"
+                if not os.path.exists(angle_path):
+                    angle_path = env["angle_libs"]
+                if os.path.exists(angle_path):
+                    env.Prepend(CPPPATH=["#thirdparty/angle/include"])
+                    env.AppendUnique(CPPDEFINES=["ANGLE_ENABLED", "EGL_STATIC"])
+                    env.Append(LINKFLAGS=["-L" + angle_path])
+                    env.Append(LINKFLAGS=["-lANGLE.macos." + env["arch"]])
+                    env.Append(LINKFLAGS=["-lEGL.macos." + env["arch"]])
+                    env.Append(LINKFLAGS=["-lGLES.macos." + env["arch"]])
+                    env.Append(LINKFLAGS=["-framework", "Metal"])
+                    env.Append(LINKFLAGS=["-framework", "IOSurface"])
+                    env.Append(LINKFLAGS=["-framework", "QuartzCore"])
+                    env.Append(LINKFLAGS=["-framework", "CoreFoundation"])
+                    env.Append(LINKFLAGS=["-framework", "CoreGraphics"])
+                    env.Append(LINKFLAGS=["-framework", "IOKit"])
+                    env.Append(LINKFLAGS=["-framework", "Foundation"])
+                    env.Append(LINKFLAGS=["-framework", "AppKit"])
+                else:
+                    print_warning(
+                        "The ANGLE rendering driver requires dependencies to be installed.\n"
+                        f"You can install them by running `python {os.path.join('misc', 'scripts', 'install_angle.py')}`.\n"
+                        "Alternatively, disable this driver by compiling with `angle=no` explicitly."
+                    )
+                    env["angle"] = False
 
-    env.Append(LIBS=["pthread"])
+    if not env["ios"]:
+        env.Append(LIBS=["pthread"])
+        env.Append(LIBS=["dl"])
+        if env["arch"] != "arm64":
+            #arm egl need load libEGL.so at runtime
+            env.Append(LIBS=["EGL"])
     env.Append(CPPDEFINES=["EMBEDDED_ENABLED", "UNIX_ENABLED"])
-    env.Append(LIBS=["dl"])
-    if env["arch"] != "arm64":
-        #arm egl need load libEGL.so at runtime
-        env.Append(LIBS=["EGL"])
 
     if platform.libc_ver()[0] != "glibc":
         if env["execinfo"]:
@@ -526,8 +561,8 @@ def configure(env: "SConsEnvironment"):
         if env["use_llvm"] and platform.system() != "FreeBSD":
             env["LINKCOM"] = env["LINKCOM"] + " -l:libatomic.a"
     else:
-        if env["use_llvm"] and platform.system() != "FreeBSD":
+        if env["use_llvm"] and platform.system() != "FreeBSD" and not env["ios"]:
             env.Append(LIBS=["atomic"])
-    if env["shared"]:
+    if env["shared"] and not env["ios"]:
         env.Append(LINKFLAGS=["-shared", "-fPIC"])
     

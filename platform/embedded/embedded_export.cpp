@@ -9,6 +9,10 @@
 #include "main/main.h"
 #include "servers/display/display_server.h"
 
+#ifdef GLES3_ENABLED
+#include "drivers/gles3/storage/texture_storage.h"
+#endif
+
 #include <iostream>
 
 static EmbeddedOS *embedded_os = nullptr;
@@ -54,9 +58,13 @@ bool godotLibStep(GODOT_LIB_STEP_TYPE step) {
 			main_loop->initialize();
 			godot_main_loop_initialized = true;
 		}
+#ifndef APPLE_EMBEDDED_ENABLED
+		// iOS App Bundle 是只读的，不能在启动时回写 project.godot；
+		// testProj 的 project.godot 里已经带了 tls/verify_certificates=false。
 		ProjectSettings *project_settings = ProjectSettings::get_singleton();
 		project_settings->set_setting("network/tls/verify_certificates", false);
 		project_settings->save();
+#endif
 		return false;
 	} else if (step == GODOT_LIB_RUN) {
 		embedded_os->should_swap_buffers = false;
@@ -116,6 +124,12 @@ void godotLibWindowChange(int w, int h) {
 	if (DisplayServer::get_singleton()) {
 		DisplayServer::get_singleton()->window_set_size(size, DisplayServerEnums::MAIN_WINDOW_ID);
 	}
+}
+
+void godotLibSetSystemFramebuffer(unsigned int fbo) {
+#ifdef GLES3_ENABLED
+	GLES3::TextureStorage::system_fbo = static_cast<GLuint>(fbo);
+#endif
 }
 
 void godotLibMouseMove(float x, float y, uint32_t modifiers) {

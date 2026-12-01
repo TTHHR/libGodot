@@ -31,6 +31,7 @@ EXPORT bool godotLibStep(GODOT_LIB_STEP_TYPE step);
 EXPORT bool godotLibShouldQuit();
 EXPORT void godotLibShutdown();
 EXPORT void godotLibWindowChange(int w, int h);
+EXPORT void godotLibSetSystemFramebuffer(unsigned int fbo);
 EXPORT void godotLibMouseMove(float x, float y, uint32_t modifiers);
 EXPORT void godotLibMouseButton(int button, bool pressed, float x, float y, uint32_t modifiers);
 EXPORT void godotLibMouseWheel(float x, float y, float wheel_x, float wheel_y, uint32_t modifiers);
