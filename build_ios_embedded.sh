@@ -21,7 +21,7 @@ fi
 
 export SCRIPT_AES256_ENCRYPTION_KEY
 
-scons platform=embedded arch=arm64 ios=yes shared=yes dev_build=yes target=template_debug tools=no \
+scons platform=embedded arch=arm64 ios=yes shared=yes dev_build=no target=template_release tools=no \
     vulkan=no x11=no fontconfig=no use_sowrap=no sdl=no alsa=no pulseaudio=no dbus=no udev=no \
     speechd=no wayland=no execinfo=no builtin_pcre2_with_jit=no lto=none disable_path_overrides=no \
     module_websocket_enabled=no module_upnp_enabled=no module_webrtc_enabled=no module_openxr_enabled=no \
