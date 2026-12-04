@@ -42,6 +42,12 @@ private:
 	Callable dialog_callback;
 	Callable input_dialog_callback;
 
+#ifdef APPLE_EMBEDDED_ENABLED
+	void initialize_tts() const;
+	void release_tts();
+	void *tts = nullptr;
+#endif
+
 	Callable file_picker_callback;
 
 	Point2i mouse_position;
@@ -112,4 +118,14 @@ public:
 	static void register_display_driver();
 	virtual Point2i mouse_get_position() const override;
 	virtual BitField<MouseButtonMask> mouse_get_button_state() const override;
+
+#ifdef APPLE_EMBEDDED_ENABLED
+	virtual bool tts_is_speaking() const override;
+	virtual bool tts_is_paused() const override;
+	virtual TypedArray<Dictionary> tts_get_voices() const override;
+	virtual void tts_speak(const String &p_text, const String &p_voice, int p_volume, float p_pitch, float p_rate, int64_t p_utterance_id, bool p_interrupt) override;
+	virtual void tts_pause() override;
+	virtual void tts_resume() override;
+	virtual void tts_stop() override;
+#endif
 };

@@ -78,6 +78,9 @@ DisplayServerEmbedded::DisplayServerEmbedded(const String &p_rendering_driver, W
 }
 
 DisplayServerEmbedded::~DisplayServerEmbedded() {
+#ifdef APPLE_EMBEDDED_ENABLED
+	release_tts();
+#endif
 	// 清理资源
 }
 
@@ -87,6 +90,11 @@ Vector<DisplayServerEmbedded::WindowID> DisplayServerEmbedded::get_window_list()
 	return ret;
 }
 bool DisplayServerEmbedded::has_feature(Feature p_feature) const {
+#ifdef APPLE_EMBEDDED_ENABLED
+	if (p_feature == DisplayServerEnums::FEATURE_TEXT_TO_SPEECH) {
+		return true;
+	}
+#endif
 	return p_feature == FEATURE_SWAP_BUFFERS || p_feature == FEATURE_MOUSE;
 }
 

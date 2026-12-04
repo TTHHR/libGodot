@@ -12,6 +12,13 @@ common_embedded = [
 ]
 if env_embedded["ios"]:
     # iOS 不允许内置动态库，宿主直接链接静态库中的 C ABI。
+    # 复用 Apple TTS 实现，让 DisplayServerEmbedded 支持文字转语音。
+    env_embedded.Append(CCFLAGS=["-fobjc-arc"])
+    common_embedded += [
+        "#drivers/apple_embedded/tts_apple_embedded.mm",
+        "displayserver_embedded_tts.mm",
+        "embedded_os_apple_embedded.mm",
+    ]
     # 先把平台源文件打成中间库，再用 libtool 合并引擎其余静态库。
     embedded_lib = env_embedded.add_library("#bin/libgodot_embedded_part", common_embedded, redirect_build_objects=False)
     lib = env_embedded.CommandNoCache(

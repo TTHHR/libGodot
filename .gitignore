@@ -396,3 +396,6 @@ $RECYCLE.BIN/
 *.msp
 *.lnk
 *.generated.props
+script_encryption_key.txt
+
+libTest/ios/GodotIOSDemo/liwik.pck

@@ -7,14 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4ACA18D230C02157004F6BB6 /* liwik.pck in Resources */ = {isa = PBXBuildFile; fileRef = 4ACA18D130C02157004F6BB6 /* liwik.pck */; };
 		A1000000000000000000010 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000007 /* main.m */; };
 		A1000000000000000000011 /* GodotIOSAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000009 /* GodotIOSAppDelegate.m */; };
 		A1000000000000000000012 /* GodotIOSViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000B /* GodotIOSViewController.mm */; };
 		A1000000000000000000013 /* GodotEAGLView.m in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000D /* GodotEAGLView.m */; };
-		A1000000000000000000014 /* game in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000F /* testProj */; };
+		A1000000000000000000022 /* GodotLoadingView.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000021 /* GodotLoadingView.m */; };
+		A1000000000000000000024 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000023 /* LaunchScreen.storyboard */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		4ACA18D130C02157004F6BB6 /* liwik.pck */ = {isa = PBXFileReference; lastKnownFileType = file; path = liwik.pck; sourceTree = "<group>"; };
 		A1000000000000000000004 /* GodotIOSDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GodotIOSDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1000000000000000000005 /* libgodot.embedded.template_debug.dev.arm64.llvm.ios.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libgodot.embedded.template_debug.dev.arm64.llvm.ios.a; path = ../../bin/libgodot.embedded.template_debug.dev.arm64.llvm.ios.a; sourceTree = "<group>"; };
 		A1000000000000000000007 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
@@ -25,7 +28,9 @@
 		A100000000000000000000C /* GodotEAGLView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GodotEAGLView.h; sourceTree = "<group>"; };
 		A100000000000000000000D /* GodotEAGLView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GodotEAGLView.m; sourceTree = "<group>"; };
 		A100000000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A100000000000000000000F /* testProj */ = {isa = PBXFileReference; lastKnownFileType = folder; name = testProj; path = "../../testProj"; sourceTree = "<group>"; };
+		A1000000000000000000020 /* GodotLoadingView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GodotLoadingView.h; sourceTree = "<group>"; };
+		A1000000000000000000021 /* GodotLoadingView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GodotLoadingView.m; sourceTree = "<group>"; };
+		A1000000000000000000023 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -59,6 +64,7 @@
 		A1000000000000000000006 /* GodotIOSDemo */ = {
 			isa = PBXGroup;
 			children = (
+				4ACA18D130C02157004F6BB6 /* liwik.pck */,
 				A1000000000000000000007 /* main.m */,
 				A1000000000000000000008 /* GodotIOSAppDelegate.h */,
 				A1000000000000000000009 /* GodotIOSAppDelegate.m */,
@@ -66,8 +72,10 @@
 				A100000000000000000000B /* GodotIOSViewController.mm */,
 				A100000000000000000000C /* GodotEAGLView.h */,
 				A100000000000000000000D /* GodotEAGLView.m */,
+				A1000000000000000000020 /* GodotLoadingView.h */,
+				A1000000000000000000021 /* GodotLoadingView.m */,
+				A1000000000000000000023 /* LaunchScreen.storyboard */,
 				A100000000000000000000E /* Info.plist */,
-				A100000000000000000000F /* testProj */,
 			);
 			path = GodotIOSDemo;
 			sourceTree = "<group>";
@@ -129,7 +137,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1000000000000000000014 /* game in Resources */,
+				4ACA18D230C02157004F6BB6 /* liwik.pck in Resources */,
+				A1000000000000000000024 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -144,6 +153,7 @@
 				A1000000000000000000011 /* GodotIOSAppDelegate.m in Sources */,
 				A1000000000000000000012 /* GodotIOSViewController.mm in Sources */,
 				A1000000000000000000013 /* GodotEAGLView.m in Sources */,
+				A1000000000000000000022 /* GodotLoadingView.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -203,6 +213,7 @@
 					"$(SRCROOT)/../../thirdparty/glad",
 				);
 				INFOPLIST_FILE = GodotIOSDemo/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -225,6 +236,8 @@
 					AudioToolbox,
 					"-framework",
 					AVFoundation,
+					"-framework",
+					AVFAudio,
 					"-framework",
 					CoreMotion,
 				);
@@ -252,6 +265,7 @@
 					"$(SRCROOT)/../../thirdparty/glad",
 				);
 				INFOPLIST_FILE = GodotIOSDemo/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -274,6 +288,8 @@
 					AudioToolbox,
 					"-framework",
 					AVFoundation,
+					"-framework",
+					AVFAudio,
 					"-framework",
 					CoreMotion,
 				);

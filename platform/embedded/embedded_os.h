@@ -57,6 +57,13 @@ public:
 	virtual void finalize() override;
 	virtual bool _check_internal_feature_support(const String &p_feature) override;
 
+#ifdef APPLE_EMBEDDED_ENABLED
+	virtual String get_data_path() const override;
+	virtual String get_config_path() const override;
+	virtual String get_cache_path() const override;
+	virtual String get_temp_path() const override;
+#endif
+
 	void set_logger(GODOT_LOGGER_NOTIFY func) { log_callback = func; }
 	void log(const char *fmt, ...) {
 		va_list args;

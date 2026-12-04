@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="22505" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="NO" launchScreen="YES" useTraitCollections="YES" useSafeAreas="NO" colorMatched="YES" initialViewController="01J-lp-oVM">
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="22504"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="EHf-IW-A2E">
+            <objects>
+                <viewController id="01J-lp-oVM" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="正在搭建积木世界" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="GOD-LBL-001">
+                                <rect key="frame" x="20" y="356" width="353" height="40"/>
+                                <autoresizingMask key="autoresizingMask" flexibleLeftMargin="YES" flexibleRightMargin="YES" flexibleTopMargin="YES" flexibleBottomMargin="YES"/>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
+                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="GOD-BLK-001">
+                                <rect key="frame" x="111" y="420" width="18" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleLeftMargin="YES" flexibleRightMargin="YES" flexibleTopMargin="YES" flexibleBottomMargin="YES"/>
+                                <color key="backgroundColor" red="0.9800000191" green="0.349999994" blue="0.3600000143" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                            </view>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="GOD-BLK-002">
+                                <rect key="frame" x="141" y="420" width="18" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleLeftMargin="YES" flexibleRightMargin="YES" flexibleTopMargin="YES" flexibleBottomMargin="YES"/>
+                                <color key="backgroundColor" red="0.9900000095" green="0.7300000191" blue="0.25" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                            </view>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="GOD-BLK-003">
+                                <rect key="frame" x="171" y="420" width="18" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleLeftMargin="YES" flexibleRightMargin="YES" flexibleTopMargin="YES" flexibleBottomMargin="YES"/>
+                                <color key="backgroundColor" red="0.3600000143" green="0.8299999833" blue="0.4799999893" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                            </view>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="GOD-BLK-004">
+                                <rect key="frame" x="201" y="420" width="18" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleLeftMargin="YES" flexibleRightMargin="YES" flexibleTopMargin="YES" flexibleBottomMargin="YES"/>
+                                <color key="backgroundColor" red="0.3199999928" green="0.6600000262" blue="0.9700000286" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                            </view>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="GOD-BLK-005">
+                                <rect key="frame" x="231" y="420" width="18" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleLeftMargin="YES" flexibleRightMargin="YES" flexibleTopMargin="YES" flexibleBottomMargin="YES"/>
+                                <color key="backgroundColor" red="0.6499999762" green="0.4499999881" blue="0.9200000167" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                            </view>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="GOD-BLK-006">
+                                <rect key="frame" x="261" y="420" width="18" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleLeftMargin="YES" flexibleRightMargin="YES" flexibleTopMargin="YES" flexibleBottomMargin="YES"/>
+                                <color key="backgroundColor" red="0.9599999785" green="0.4499999881" blue="0.7200000286" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                            </view>
+                        </subviews>
+                        <color key="backgroundColor" red="0.05882352963" green="0.09019608051" blue="0.1600000111" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="53" y="375"/>
+        </scene>
+    </scenes>
+</document>
