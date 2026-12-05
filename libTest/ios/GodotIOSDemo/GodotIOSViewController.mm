@@ -259,8 +259,6 @@ extern "C" void *eglGetProcAddress(const char *name) {
 
 	bool swap = godotLibStep(_step);
 	if (_step == GODOT_LIB_SETUP2) {
-		_step = GODOT_LIB_SET_BOOT_LOGO;
-	} else if (_step == GODOT_LIB_SET_BOOT_LOGO) {
 		_step = GODOT_LIB_INIT;
 	} else if (_step == GODOT_LIB_INIT) {
 		_step = GODOT_LIB_RUN;
