@@ -25,6 +25,7 @@ typedef enum {
 	GODOT_LIB_MOD_META = 1 << 3,
 } GODOT_LIB_MODIFIER_MASK;
 typedef void (*GODOT_LOGGER_NOTIFY)(const char *format, ...);
+typedef void (*GODOT_IMAGE_PICK_REQUEST)(const char *options_json);
 EXPORT void initGodotOs(GODOT_LOGGER_NOTIFY logInterface);
 EXPORT bool godotLibSetup(const char *execPath, char **cmdLine, int cmdLen);
 EXPORT bool godotLibStep(GODOT_LIB_STEP_TYPE step);
@@ -39,4 +40,7 @@ EXPORT void godotLibKeyEvent(uint32_t keycode, uint32_t physical_keycode, bool p
 EXPORT void godotLibTextInput(uint32_t unicode);
 EXPORT void godotLibSetGDValue(GD_TYPE p_name, char *paramName, void *val);
 EXPORT void godotLibGetGDValue(GD_TYPE p_name, char *paramName, void *val);
+EXPORT void godotLibSetImagePickerRequestCallback(GODOT_IMAGE_PICK_REQUEST p_callback);
+EXPORT void godotLibSetImagePickerTempDir(const char *p_path);
+EXPORT void godotLibImagePickerResult(const char *p_result_json);
 }

@@ -7,13 +7,16 @@ import static android.opengl.GLES10.glClearColor;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 import androidx.core.splashscreen.SplashScreen;
 
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.opengl.GLSurfaceView;
 import android.os.Build;
@@ -22,6 +25,7 @@ import android.os.Environment;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
 import android.util.Log;
+import android.webkit.MimeTypeMap;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -29,13 +33,21 @@ import android.widget.Toast;
 
 
 import com.example.godottest.databinding.ActivityMainBinding;
+import com.yalantis.ucrop.UCrop;
 
 
 
 import javax.microedition.khronos.egl.EGL10;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
+import org.json.JSONObject;
+
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Locale;
+import java.util.UUID;
 
 public class MainActivity extends AppCompatActivity implements GLSurfaceView.Renderer{
 
@@ -48,6 +60,16 @@ public class MainActivity extends AppCompatActivity implements GLSurfaceView.Ren
     private GLSurfaceView           mSurfaceView;
     private ActivityResultLauncher<Intent> allFilesAccessLauncher;
     private ActivityResultLauncher<Intent> projectFolderLauncher;
+    private ActivityResultLauncher<PickVisualMediaRequest> pickImageLauncher;
+    private ActivityResultLauncher<Intent> cropImageLauncher;
+    private File imagePickerTempDir;
+    private File pendingSourceFile;
+    private File pendingOutputFile;
+    private String pendingFileId;
+    private String pendingFormat = "jpg";
+    private int pendingQuality = 90;
+    private int pendingMaxSize = 2048;
+    private double pendingAspect = 0;
     private String projectPath;
     private boolean surfaceReady = false;
     private boolean godotInitialized = false;
@@ -70,6 +92,18 @@ public class MainActivity extends AppCompatActivity implements GLSurfaceView.Ren
         projectFolderLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 this::onProjectFolderSelected);
+        pickImageLauncher = registerForActivityResult(
+                new ActivityResultContracts.PickVisualMedia(),
+                this::onImagePicked);
+        cropImageLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                this::onCropResult);
+
+        imagePickerTempDir = new File(getCacheDir(), "GodotImagePicker");
+        if (!imagePickerTempDir.exists()) {
+            imagePickerTempDir.mkdirs();
+        }
+        nativeRegisterImagePicker(this, imagePickerTempDir.getAbsolutePath());
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -337,6 +371,164 @@ public class MainActivity extends AppCompatActivity implements GLSurfaceView.Ren
 
         nativeUpdateFrame();
     }
+    public void requestImagePicker(String optionsJson) {
+        runOnUiThread(() -> {
+            if (pickImageLauncher == null) {
+                sendPickerResult(false, true, "Image picker is not ready", null);
+                return;
+            }
+            try {
+                parsePickerOptions(optionsJson);
+                PickVisualMediaRequest request = new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build();
+                pickImageLauncher.launch(request);
+            } catch (Exception e) {
+                sendPickerResult(false, false, e.getMessage(), null);
+            }
+        });
+    }
+
+    private void parsePickerOptions(String optionsJson) {
+        pendingFormat = "jpg";
+        pendingQuality = 90;
+        pendingMaxSize = 2048;
+        pendingAspect = 0;
+
+        if (optionsJson == null || optionsJson.isEmpty()) {
+            return;
+        }
+        JSONObject options = new JSONObject(optionsJson);
+        pendingFormat = "png".equals(options.optString("format", "jpg")) ? "png" : "jpg";
+        pendingQuality = options.optInt("quality", 90);
+        pendingMaxSize = options.optInt("max_size", 2048);
+        pendingAspect = options.optDouble("aspect", 0);
+    }
+
+    private void onImagePicked(Uri uri) {
+        if (uri == null) {
+            sendPickerResult(false, true, "Image picking cancelled", null);
+            return;
+        }
+
+        try {
+            String mime = getContentResolver().getType(uri);
+            String extension = extensionForMime(mime);
+            pendingFileId = UUID.randomUUID().toString().toLowerCase(Locale.ROOT);
+            pendingSourceFile = new File(imagePickerTempDir, "source_" + pendingFileId + "." + extension);
+            pendingOutputFile = new File(imagePickerTempDir, pendingFileId + "." + pendingFormat);
+
+            copyUriToFile(uri, pendingSourceFile);
+
+            Uri sourceUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", pendingSourceFile);
+            Uri destinationUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", pendingOutputFile);
+
+            UCrop.Options cropOptions = new UCrop.Options();
+            cropOptions.setCompressionFormat("png".equals(pendingFormat) ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG);
+            cropOptions.setCompressionQuality(pendingQuality);
+
+            UCrop uCrop = UCrop.of(sourceUri, destinationUri).withOptions(cropOptions);
+            if (pendingAspect > 0) {
+                uCrop.withAspectRatio((float) pendingAspect, 1f);
+            }
+            if (pendingMaxSize > 0) {
+                uCrop.withMaxResultSize(pendingMaxSize, pendingMaxSize);
+            }
+            uCrop.start(this, cropImageLauncher);
+        } catch (Exception e) {
+            clearPendingFiles();
+            sendPickerResult(false, false, e.getMessage(), null);
+        }
+    }
+
+    private void onCropResult(ActivityResult result) {
+        if (result.getResultCode() == RESULT_OK) {
+            Uri outputUri = UCrop.getOutput(result.getData());
+            if (outputUri == null || pendingOutputFile == null || !pendingOutputFile.exists()) {
+                clearPendingFiles();
+                sendPickerResult(false, false, "uCrop returned no output", null);
+                return;
+            }
+
+            try {
+                JSONObject pickerResult = new JSONObject();
+                pickerResult.put("file_id", pendingFileId);
+                pickerResult.put("path", pendingOutputFile.getAbsolutePath());
+                pickerResult.put("mime", "png".equals(pendingFormat) ? "image/png" : "image/jpeg");
+                pickerResult.put("bytes", pendingOutputFile.length());
+                pickerResult.put("temporary", true);
+                sendPickerResult(true, false, null, pickerResult);
+            } catch (Exception e) {
+                sendPickerResult(false, false, e.getMessage(), null);
+            }
+            clearPendingFiles();
+            return;
+        }
+
+        if (result.getResultCode() == UCrop.RESULT_ERROR) {
+            Throwable cropError = UCrop.getError(result.getData());
+            clearPendingFiles();
+            sendPickerResult(false, false, cropError == null ? "Image cropping failed" : cropError.getMessage(), null);
+            return;
+        }
+
+        clearPendingFiles();
+        sendPickerResult(false, true, "Image cropping cancelled", null);
+    }
+
+    private void copyUriToFile(Uri uri, File output) throws Exception {
+        try (InputStream input = getContentResolver().openInputStream(uri);
+             OutputStream stream = new FileOutputStream(output)) {
+            if (input == null) {
+                throw new IllegalArgumentException("Cannot open picked image");
+            }
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                stream.write(buffer, 0, read);
+            }
+        }
+    }
+
+    private void clearPendingFiles() {
+        if (pendingSourceFile != null && pendingSourceFile.exists()) {
+            pendingSourceFile.delete();
+        }
+        pendingSourceFile = null;
+        pendingOutputFile = null;
+        pendingFileId = null;
+    }
+
+    private void sendPickerResult(boolean ok, boolean cancelled, String message, JSONObject extra) {
+        try {
+            JSONObject result = extra == null ? new JSONObject() : extra;
+            result.put("ok", ok);
+            result.put("cancelled", cancelled);
+            if (message != null) {
+                result.put("error", message);
+            }
+            nativeImagePickerResult(result.toString());
+        } catch (Exception e) {
+            Log.e("GodotImagePicker", "Failed to build picker result", e);
+        }
+    }
+
+    private String extensionForMime(String mime) {
+        if (mime == null) {
+            return "jpg";
+        }
+        String extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
+        if ("jpeg".equals(extension)) {
+            return "jpg";
+        }
+        if ("jpg".equals(extension) || "png".equals(extension) || "webp".equals(extension)) {
+            return extension;
+        }
+        return mime.contains("png") ? "png" : "jpg";
+    }
+
+    private native void nativeRegisterImagePicker(MainActivity activity, String tempDir);
+    private static native void nativeImagePickerResult(String resultJson);
     private native void nativeInitEgl(String execPath,String projPath);
     private native boolean nativeUpdateFrame();
     private native  void nativeSizeChange(int w,int h);

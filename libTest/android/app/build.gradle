@@ -46,9 +46,11 @@ android {
 dependencies {
 
     implementation libs.appcompat
+    implementation libs.activity
     implementation libs.material
     implementation libs.constraintlayout
     implementation libs.core.splashscreen
+    implementation libs.ucrop
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core

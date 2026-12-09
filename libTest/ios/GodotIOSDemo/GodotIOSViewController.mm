@@ -1,5 +1,6 @@
 #import "GodotIOSViewController.h"
 #import "GodotEAGLView.h"
+#import "GodotImagePicker.h"
 #import "GodotLoadingView.h"
 
 #include "embedded_export.h"
@@ -69,6 +70,7 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	[super viewDidLoad];
 	[self initOpenGL];
 	[self initGodot];
+	[GodotImagePicker installWithViewController:self];
 
 	_displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(frame:)];
 	[_displayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
@@ -297,7 +299,7 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	double fps = (double)_fpsFrameCount / elapsed;
 	double frame_ms = 1000.0 / fps;
 	_fpsLabel.text = [NSString stringWithFormat:@"FPS %.1f  %.2f ms", fps, frame_ms];
-	fprintf(stderr, "[iOS host] FPS %.1f (%.2f ms)\n", fps, frame_ms);
+	//fprintf(stderr, "[iOS host] FPS %.1f (%.2f ms)\n", fps, frame_ms);
 
 	_fpsFrameCount = 0;
 	_fpsLastTime = timestamp;

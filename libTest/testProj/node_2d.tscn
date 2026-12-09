@@ -1,9 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://470h5qxmsilo"]
+[gd_scene format=3 uid="uid://470h5qxmsilo"]
 
-[ext_resource type="Script" path="res://input_feedback.gd" id="1_feedback"]
+[ext_resource type="Script" uid="uid://do3sbqgag3ogy" path="res://input_feedback.gd" id="1_feedback"]
 [ext_resource type="Script" uid="uid://ce8iixccd7vav" path="res://check_button.gd" id="2_button"]
 
-[node name="Node2D" type="Control"]
+[node name="Node2D" type="Control" unique_id=48205876]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -11,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_feedback")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=687395209]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,63 +22,64 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.09, 0.105, 0.12, 1)
 
-[node name="Title" type="Label" parent="."]
-mouse_filter = 2
+[node name="Title" type="Label" parent="." unique_id=1614886116]
+layout_mode = 0
 offset_left = 24.0
 offset_top = 20.0
 offset_right = 560.0
 offset_bottom = 50.0
 text = "Godot Embedded Input Feedback"
 
-[node name="MouseLabel" type="Label" parent="."]
-mouse_filter = 2
+[node name="MouseLabel" type="Label" parent="." unique_id=468392304]
+layout_mode = 0
 offset_left = 24.0
 offset_top = 78.0
 offset_right = 760.0
 offset_bottom = 102.0
 text = "Mouse: none"
 
-[node name="ButtonLabel" type="Label" parent="."]
-mouse_filter = 2
+[node name="ButtonLabel" type="Label" parent="." unique_id=1609707749]
+layout_mode = 0
 offset_left = 24.0
 offset_top = 112.0
 offset_right = 760.0
 offset_bottom = 136.0
 text = "Buttons: none"
 
-[node name="WheelLabel" type="Label" parent="."]
-mouse_filter = 2
+[node name="WheelLabel" type="Label" parent="." unique_id=607514772]
+layout_mode = 0
 offset_left = 24.0
 offset_top = 146.0
 offset_right = 760.0
 offset_bottom = 170.0
 text = "Wheel: none"
 
-[node name="KeyLabel" type="Label" parent="."]
-mouse_filter = 2
+[node name="KeyLabel" type="Label" parent="." unique_id=1622111156]
+layout_mode = 0
 offset_left = 24.0
 offset_top = 180.0
 offset_right = 760.0
 offset_bottom = 204.0
 text = "Key: none"
 
-[node name="TextLabel" type="Label" parent="."]
-mouse_filter = 2
+[node name="TextLabel" type="Label" parent="." unique_id=1211430284]
+layout_mode = 0
 offset_left = 24.0
 offset_top = 214.0
 offset_right = 760.0
 offset_bottom = 238.0
 text = "Text input: none"
 
-[node name="TargetLabel" type="Label" parent="."]
-mouse_filter = 2
+[node name="TargetLabel" type="Label" parent="." unique_id=1982753149]
+layout_mode = 0
 offset_left = 24.0
 offset_top = 260.0
 offset_right = 420.0
 offset_bottom = 284.0
 text = "CheckButton state: off"
 
-[node name="CheckButton" type="CheckButton" parent="."]
+[node name="CheckButton" type="CheckButton" parent="." unique_id=1274104237]
+layout_mode = 0
 offset_left = 24.0
 offset_top = 300.0
 offset_right = 250.0
@@ -85,25 +87,70 @@ offset_bottom = 342.0
 text = "Click target: off"
 script = ExtResource("2_button")
 
-[node name="LineEdit" type="LineEdit" parent="."]
+[node name="LineEdit" type="LineEdit" parent="." unique_id=674510840]
+layout_mode = 0
 offset_left = 24.0
 offset_top = 370.0
 offset_right = 420.0
 offset_bottom = 406.0
 placeholder_text = "Type here to test text input"
 
-[node name="MouseMarker" type="ColorRect" parent="."]
-mouse_filter = 2
+[node name="MouseMarker" type="ColorRect" parent="." unique_id=1775519336]
+layout_mode = 0
 offset_left = 393.0
 offset_top = 293.0
 offset_right = 407.0
 offset_bottom = 307.0
+mouse_filter = 2
 color = Color(0.15, 0.8, 0.95, 1)
 
-[node name="ClickMarker" type="ColorRect" parent="."]
-mouse_filter = 2
+[node name="ClickMarker" type="ColorRect" parent="." unique_id=1019954904]
+layout_mode = 0
 offset_left = 388.0
 offset_top = 288.0
 offset_right = 412.0
 offset_bottom = 312.0
+mouse_filter = 2
 color = Color(1, 0.42, 0.2, 0.85)
+
+[node name="PickImageButton" type="Button" parent="." unique_id=715731420]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 360.0
+offset_right = 240.0
+offset_bottom = 400.0
+text = "select"
+
+[node name="ReselectButton" type="Button" parent="." unique_id=1258513396]
+layout_mode = 0
+offset_left = 256.0
+offset_top = 360.0
+offset_right = 472.0
+offset_bottom = 400.0
+text = "reselect"
+
+[node name="ImageStatusLabel" type="Label" parent="." unique_id=1358096451]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 414.0
+offset_right = 760.0
+offset_bottom = 440.0
+text = "Image: none"
+
+[node name="ImagePreviewPanel" type="Panel" parent="." unique_id=187617017]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 450.0
+offset_right = 264.0
+offset_bottom = 630.0
+mouse_filter = 2
+
+[node name="ImagePreview" type="TextureRect" parent="ImagePreviewPanel" unique_id=1395342680]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch_mode = 5

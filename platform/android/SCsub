@@ -37,6 +37,7 @@ android_files = [
     # "editor/game_menu_utils_jni.cpp",
     # "editor/editor_utils_jni.cpp",
     "hook/embedded_export.cpp",
+    "hook/embedded_image_picker.cpp",
 ]
 
 env_android = env.Clone()

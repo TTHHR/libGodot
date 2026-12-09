@@ -1,5 +1,6 @@
 #include "embedded_export.h"
 
+#include "embedded_image_picker.h"
 #include "embedded_os.h"
 
 #include "core/config/engine.h"
@@ -35,6 +36,7 @@ bool godotLibSetup(const char* execPath, char** cmdLine,int cmdLen){
 		return false;
 	}
 	
+	EmbeddedImagePicker::initialize();
 	return true;
 }
 bool godotLibStep(GODOT_LIB_STEP_TYPE step)
@@ -106,6 +108,7 @@ void godotLibShutdown()
             }
             godot_main_loop_initialized = false;
         }
+        EmbeddedImagePicker::shutdown();
         embedded_os->log("Main::cleanup");
         Main::cleanup();
     }
@@ -199,4 +202,26 @@ void godotLibTextInput(uint32_t unicode)
     event.type = EmbeddedOS::EmbeddedInputEvent::TEXT;
     event.unicode = unicode;
     embedded_os->push_input_event(event);
+}
+
+void godotLibSetImagePickerRequestCallback(GODOT_IMAGE_PICK_REQUEST p_callback) {
+    EmbeddedImagePicker::set_request_callback(p_callback);
+}
+
+void godotLibSetImagePickerTempDir(const char *p_path) {
+    if (!p_path || !*p_path) {
+        return;
+    }
+    EmbeddedImagePicker::set_temp_dir(String::utf8(p_path));
+}
+
+void godotLibImagePickerResult(const char *p_result_json) {
+    if (!p_result_json || !*p_result_json) {
+        return;
+    }
+    EmbeddedImagePicker *picker = EmbeddedImagePicker::get_singleton();
+    if (!picker) {
+        return;
+    }
+    picker->receive_result(String::utf8(p_result_json));
 }

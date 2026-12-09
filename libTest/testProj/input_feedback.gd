@@ -10,7 +10,13 @@ extends Control
 @onready var click_marker: ColorRect = $ClickMarker
 @onready var check_button: CheckButton = $CheckButton
 @onready var line_edit: LineEdit = $LineEdit
+@onready var pick_image_button: Button = $PickImageButton
+@onready var reselect_image_button: Button = $ReselectButton
+@onready var image_status_label: Label = $ImageStatusLabel
+@onready var image_preview: TextureRect = $ImagePreviewPanel/ImagePreview
 
+var _current_file_id: String = ""
+var _current_image: ImageTexture = null
 var mouse_pos := Vector2.ZERO
 var last_click_pos := Vector2.ZERO
 var pressed_buttons := {}
@@ -24,6 +30,10 @@ var last_key := "none"
 
 func _ready() -> void:
 	line_edit.grab_focus()
+	pick_image_button.pressed.connect(_on_pick_image_pressed)
+	reselect_image_button.pressed.connect(_on_pick_image_pressed)
+	NativeImagePicker.image_ready.connect(_on_image_ready)
+	image_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_refresh_labels()
 
 func _process(_delta: float) -> void:
@@ -123,3 +133,36 @@ func _refresh_labels() -> void:
 	wheel_label.text = "Wheel: x %.0f  y %.0f" % [wheel_x, wheel_y]
 	key_label.text = "Key: %s  key events: %d" % [last_key, key_count]
 	text_label.text = "Text input: %s" % (text_buffer if text_buffer != "" else "none")
+
+func _on_pick_image_pressed() -> void:
+	image_status_label.text = "Image: waiting for picker and crop..."
+	NativeImagePicker.pick_and_crop({
+		"max_size": 2048,
+		"aspect": 1.0,
+		"format": "png",
+		"quality": 90,
+	})
+
+func _on_image_ready(result: Dictionary) -> void:
+	if not result.get("ok", false):
+		image_status_label.text = "Image: %s" % String(result.get("error", "failed"))
+		return
+
+	var source_path := String(result.get("path", ""))
+	var image: Image = Image.load_from_file(source_path)
+	if image == null:
+		image_status_label.text = "Image: failed to load %s" % source_path
+		NativeImagePicker.release_image(String(result.get("file_id", "")))
+		return
+
+	if not _current_file_id.is_empty():
+		NativeImagePicker.release_image(_current_file_id)
+	_current_file_id = String(result.get("file_id", ""))
+
+	_current_image = ImageTexture.create_from_image(image)
+	image_preview.texture = _current_image
+	image_status_label.text = "Image: %dx%d  %s" % [
+		image.get_width(),
+		image.get_height(),
+		source_path,
+	]

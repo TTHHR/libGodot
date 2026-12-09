@@ -8,12 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		4ACA18D230C02157004F6BB6 /* liwik.pck in Resources */ = {isa = PBXBuildFile; fileRef = 4ACA18D130C02157004F6BB6 /* liwik.pck */; };
+		4ACA18D630C8EEFF004F6BB6 /* TOCropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000029 /* TOCropViewController */; };
 		A1000000000000000000010 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000007 /* main.m */; };
 		A1000000000000000000011 /* GodotIOSAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000009 /* GodotIOSAppDelegate.m */; };
 		A1000000000000000000012 /* GodotIOSViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000B /* GodotIOSViewController.mm */; };
 		A1000000000000000000013 /* GodotEAGLView.m in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000D /* GodotEAGLView.m */; };
 		A1000000000000000000022 /* GodotLoadingView.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000021 /* GodotLoadingView.m */; };
 		A1000000000000000000024 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000023 /* LaunchScreen.storyboard */; };
+		A1000000000000000000027 /* GodotImagePicker.mm in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000026 /* GodotImagePicker.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +33,8 @@
 		A1000000000000000000020 /* GodotLoadingView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GodotLoadingView.h; sourceTree = "<group>"; };
 		A1000000000000000000021 /* GodotLoadingView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GodotLoadingView.m; sourceTree = "<group>"; };
 		A1000000000000000000023 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		A1000000000000000000025 /* GodotImagePicker.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GodotImagePicker.h; sourceTree = "<group>"; };
+		A1000000000000000000026 /* GodotImagePicker.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GodotImagePicker.mm; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -38,6 +42,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4ACA18D630C8EEFF004F6BB6 /* TOCropViewController in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,6 +80,8 @@
 				A1000000000000000000020 /* GodotLoadingView.h */,
 				A1000000000000000000021 /* GodotLoadingView.m */,
 				A1000000000000000000023 /* LaunchScreen.storyboard */,
+				A1000000000000000000025 /* GodotImagePicker.h */,
+				A1000000000000000000026 /* GodotImagePicker.mm */,
 				A100000000000000000000E /* Info.plist */,
 			);
 			path = GodotIOSDemo;
@@ -96,6 +103,9 @@
 			dependencies = (
 			);
 			name = GodotIOSDemo;
+			packageProductDependencies = (
+				A1000000000000000000029 /* TOCropViewController */,
+			);
 			productName = GodotIOSDemo;
 			productReference = A1000000000000000000004 /* GodotIOSDemo.app */;
 			productType = "com.apple.product-type.application";
@@ -123,6 +133,9 @@
 				Base,
 			);
 			mainGroup = A1000000000000000000002;
+			packageReferences = (
+				A1000000000000000000028 /* XCRemoteSwiftPackageReference "TOCropViewController" */,
+			);
 			productRefGroup = A1000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -154,6 +167,7 @@
 				A1000000000000000000012 /* GodotIOSViewController.mm in Sources */,
 				A1000000000000000000013 /* GodotEAGLView.m in Sources */,
 				A1000000000000000000022 /* GodotLoadingView.m in Sources */,
+				A1000000000000000000027 /* GodotImagePicker.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -240,6 +254,8 @@
 					AVFAudio,
 					"-framework",
 					CoreMotion,
+					"-framework",
+					PhotosUI,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.GodotIOSDemo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -292,6 +308,8 @@
 					AVFAudio,
 					"-framework",
 					CoreMotion,
+					"-framework",
+					PhotosUI,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.GodotIOSDemo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -322,6 +340,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A1000000000000000000028 /* XCRemoteSwiftPackageReference "TOCropViewController" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/TimOliver/TOCropViewController.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1000000000000000000029 /* TOCropViewController */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000000000000000000028 /* XCRemoteSwiftPackageReference "TOCropViewController" */;
+			productName = TOCropViewController;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A1000000000000000000001 /* Project object */;
 }

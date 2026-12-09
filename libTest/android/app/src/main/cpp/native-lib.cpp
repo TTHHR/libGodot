@@ -12,6 +12,42 @@
 #include "android/log.h"
 #include "imgui.h"
 #include "imgui_impl_opengl3.h"
+
+static JavaVM *g_image_picker_vm = nullptr;
+static jobject g_image_picker_activity = nullptr;
+static jmethodID g_image_picker_request_method = nullptr;
+
+static JNIEnv *image_picker_env(bool *r_attached) {
+	if (!g_image_picker_vm) {
+		return nullptr;
+	}
+	JNIEnv *env = nullptr;
+	*r_attached = false;
+	if (g_image_picker_vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) == JNI_EDETACHED) {
+		if (g_image_picker_vm->AttachCurrentThread(&env, nullptr) != JNI_OK) {
+			return nullptr;
+		}
+		*r_attached = true;
+	}
+	return env;
+}
+
+static void native_image_pick_request(const char *options_json) {
+	bool attached = false;
+	JNIEnv *env = image_picker_env(&attached);
+	if (!env || !g_image_picker_activity || !g_image_picker_request_method) {
+		return;
+	}
+
+	jstring joptions = env->NewStringUTF(options_json ? options_json : "{}");
+	env->CallVoidMethod(g_image_picker_activity, g_image_picker_request_method, joptions);
+	env->DeleteLocalRef(joptions);
+
+	if (attached) {
+		g_image_picker_vm->DetachCurrentThread();
+	}
+}
+
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_example_godottest_MainActivity_stringFromJNI(
         JNIEnv* env,
@@ -352,4 +388,36 @@ Java_com_example_godottest_MainActivity_nativeShutdown(JNIEnv *env, jobject thiz
     godot_step = GODOT_LIB_SETUP2;
     surface_width = 0;
     surface_height = 0;
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_godottest_MainActivity_nativeRegisterImagePicker(JNIEnv *env, jobject thiz, jstring tempDir) {
+    env->GetJavaVM(&g_image_picker_vm);
+
+    if (g_image_picker_activity) {
+        env->DeleteGlobalRef(g_image_picker_activity);
+        g_image_picker_activity = nullptr;
+    }
+    g_image_picker_activity = env->NewGlobalRef(thiz);
+
+    jclass activityClass = env->GetObjectClass(thiz);
+    g_image_picker_request_method = env->GetMethodID(activityClass, "requestImagePicker", "(Ljava/lang/String;)V");
+
+    const char *path = env->GetStringUTFChars(tempDir, nullptr);
+    if (path) {
+        godotLibSetImagePickerTempDir(path);
+        env->ReleaseStringUTFChars(tempDir, path);
+    }
+    godotLibSetImagePickerRequestCallback(native_image_pick_request);
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_example_godottest_MainActivity_nativeImagePickerResult(JNIEnv *env, jclass clazz, jstring resultJson) {
+    const char *json = env->GetStringUTFChars(resultJson, nullptr);
+    if (json) {
+        godotLibImagePickerResult(json);
+        env->ReleaseStringUTFChars(resultJson, json);
+    }
 }
