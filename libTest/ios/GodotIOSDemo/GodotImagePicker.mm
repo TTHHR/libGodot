@@ -2,6 +2,7 @@
 
 #import "embedded_export.h"
 
+#import <ImageIO/ImageIO.h>
 #import <PhotosUI/PhotosUI.h>
 #import <TOCropViewController.h>
 #import <UIKit/UIKit.h>
@@ -86,6 +87,38 @@ static NSString *godot_string_value(id value, NSString *fallback) {
 	return fallback;
 }
 
+/// Hard ceiling for both the crop view input and the exported image. A 12MP
+/// photo decodes to ~48MB and the crop view holds several copies; the game only
+/// needs a board-sized hint grid, so never honour an unbounded max_size.
+static CGFloat godot_picker_pixel_limit(NSDictionary *options) {
+	double requested = godot_double_value(options[@"max_size"], 2048.0);
+	CGFloat limit = requested > 0 ? (CGFloat)requested : 2048.0;
+	return MIN(MAX(limit, 512.0), 2048.0);
+}
+
+/// Decode a downscaled image straight from the file with ImageIO. The full
+/// resolution bitmap is never created, and EXIF orientation is applied.
+static UIImage *godot_load_scaled_image(NSURL *url, CGFloat maxPixels) {
+	CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
+	if (!source) {
+		return nil;
+	}
+	NSDictionary *options = @{
+		(__bridge NSString *)kCGImageSourceCreateThumbnailFromImageAlways : @YES,
+		(__bridge NSString *)kCGImageSourceThumbnailMaxPixelSize : @(maxPixels),
+		(__bridge NSString *)kCGImageSourceCreateThumbnailWithTransform : @YES,
+		(__bridge NSString *)kCGImageSourceShouldCacheImmediately : @YES,
+	};
+	CGImageRef thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, (__bridge CFDictionaryRef)options);
+	CFRelease(source);
+	if (!thumbnail) {
+		return nil;
+	}
+	UIImage *image = [UIImage imageWithCGImage:thumbnail];
+	CGImageRelease(thumbnail);
+	return image;
+}
+
 static void godot_image_pick_request(const char *options_json) {
 	NSString *options = @"{}";
 	if (options_json) {
@@ -117,10 +150,19 @@ static void godot_image_pick_request(const char *options_json) {
 	});
 
 	NSString *tempDir = [NSTemporaryDirectory() stringByAppendingPathComponent:@"GodotImagePicker"];
-	[[NSFileManager defaultManager] createDirectoryAtPath:tempDir
-	                          withIntermediateDirectories:YES
-	                                           attributes:nil
-	                                                error:nil];
+	NSFileManager *fileManager = [NSFileManager defaultManager];
+	[fileManager createDirectoryAtPath:tempDir
+	          withIntermediateDirectories:YES
+	                           attributes:nil
+	                                error:nil];
+	// Previous launches may have left cropped images behind (the OS purges tmp
+	// lazily). Only image files in our own directory are removed.
+	for (NSString *name in [fileManager contentsOfDirectoryAtPath:tempDir error:nil] ?: @[]) {
+		NSString *extension = name.pathExtension.lowercaseString;
+		if ([extension isEqualToString:@"jpg"] || [extension isEqualToString:@"jpeg"] || [extension isEqualToString:@"png"]) {
+			[fileManager removeItemAtPath:[tempDir stringByAppendingPathComponent:name] error:nil];
+		}
+	}
 
 	godot_shared_image_picker->_viewController = viewController;
 	godot_shared_image_picker->_tempDir = tempDir;
@@ -183,15 +225,17 @@ static void godot_image_pick_request(const char *options_json) {
 
 		NSError *loadError = error;
 		UIImage *image = nil;
-		if (!loadError && url) {
-			NSData *sourceData = [NSData dataWithContentsOfURL:url];
-			image = [UIImage imageWithData:sourceData];
-			if (!image) {
-				loadError = [NSError errorWithDomain:@"GodotImagePicker" code:2 userInfo:@{NSLocalizedDescriptionKey : @"Cannot decode picked image"}];
+		@autoreleasepool {
+			CGFloat maxPixels = godot_picker_pixel_limit([strongSelf pickerOptions]);
+			if (!loadError && url) {
+				image = godot_load_scaled_image(url, maxPixels);
+				if (!image) {
+					loadError = [NSError errorWithDomain:@"GodotImagePicker" code:2 userInfo:@{NSLocalizedDescriptionKey : @"Cannot decode picked image"}];
+				}
 			}
-		}
-		if (!loadError && !image) {
-			loadError = [NSError errorWithDomain:@"GodotImagePicker" code:3 userInfo:@{NSLocalizedDescriptionKey : @"Cannot load picked image"}];
+			if (!loadError && !image) {
+				loadError = [NSError errorWithDomain:@"GodotImagePicker" code:3 userInfo:@{NSLocalizedDescriptionKey : @"Cannot load picked image"}];
+			}
 		}
 
 		dispatch_async(dispatch_get_main_queue(), ^{
@@ -239,8 +283,17 @@ static void godot_image_pick_request(const char *options_json) {
 }
 
 - (void)cropViewController:(TOCropViewController *)cropViewController didCropToImage:(UIImage *)image withRect:(CGRect)cropRect angle:(NSInteger)angle {
-	NSDictionary *result = [self resultForImage:image];
+	__weak GodotImagePicker *weakSelf = self;
+	// Encode only after the crop UI is gone: otherwise the source image, the
+	// cropped image, the downscaled output and the encoded NSData all coexist
+	// while the cropper (and its GPU backing stores) is still alive.
 	[cropViewController dismissViewControllerAnimated:YES completion:^{
+		GodotImagePicker *strongSelf = weakSelf;
+		NSDictionary *result = nil;
+		@autoreleasepool {
+			result = strongSelf ? [strongSelf resultForImage:image]
+			                    : godot_picker_error(@"Image picker was released", NO);
+		}
 		godot_send_picker_result(result);
 	}];
 }
@@ -257,8 +310,7 @@ static void godot_image_pick_request(const char *options_json) {
 	}
 
 	NSDictionary *options = [self pickerOptions];
-	double maxSizeValue = godot_double_value(options[@"max_size"], 2048.0);
-	CGFloat maxSize = maxSizeValue > 0 ? (CGFloat)maxSizeValue : 2048.0;
+	CGFloat maxSize = godot_picker_pixel_limit(options);
 	NSString *format = [godot_string_value(options[@"format"], @"jpg") isEqualToString:@"png"] ? @"png" : @"jpg";
 	double qualityValue = godot_double_value(options[@"quality"], 90.0);
 	CGFloat quality = qualityValue > 0 ? (CGFloat)(qualityValue / 100.0) : 0.9;
@@ -281,7 +333,7 @@ static void godot_image_pick_request(const char *options_json) {
 	NSString *fileId = [[NSUUID UUID] UUIDString].lowercaseString;
 	NSString *path = [[_tempDir stringByAppendingPathComponent:fileId] stringByAppendingPathExtension:format];
 
-	if (!outputData || ![outputData writeToFile:path atomically:YES]) {
+	if (!outputData || ![outputData writeToFile:path atomically:NO]) {
 		return godot_picker_error(@"Cannot write cropped image", NO);
 	}
 
