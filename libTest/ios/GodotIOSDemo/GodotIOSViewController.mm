@@ -10,6 +10,7 @@
 
 #import <OpenGLES/EAGL.h>
 
+#include <cmath>
 #include <cstdarg>
 #include <cstdio>
 #include <dlfcn.h>
@@ -33,6 +34,103 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	return dlsym(RTLD_DEFAULT, name);
 }
 
+#pragma mark - 横屏提示
+
+/// 第一屏的竖屏提示：手机图标来回旋转 + 文案，提示用户把设备横过来。
+@interface GodotRotateHintView : UIView
+
+- (void)startAnimating;
+- (void)stopAnimating;
+
+@end
+
+@implementation GodotRotateHintView {
+	UIView *_phoneView;
+	UIView *_homeIndicatorView;
+	UILabel *_titleLabel;
+	UILabel *_subtitleLabel;
+	BOOL _animating;
+}
+
+- (instancetype)initWithFrame:(CGRect)frame {
+	self = [super initWithFrame:frame];
+	if (!self) {
+		return nil;
+	}
+
+	self.backgroundColor = [UIColor colorWithRed:0.06 green:0.09 blue:0.16 alpha:1.0];
+	self.userInteractionEnabled = NO;
+
+	_phoneView = [[UIView alloc] initWithFrame:CGRectZero];
+	_phoneView.layer.borderColor = [UIColor whiteColor].CGColor;
+	_phoneView.layer.borderWidth = 3.0;
+	_phoneView.layer.cornerRadius = 14.0;
+	[self addSubview:_phoneView];
+
+	_homeIndicatorView = [[UIView alloc] initWithFrame:CGRectZero];
+	_homeIndicatorView.backgroundColor = [UIColor whiteColor];
+	_homeIndicatorView.layer.cornerRadius = 2.0;
+	[_phoneView addSubview:_homeIndicatorView];
+
+	_titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+	_titleLabel.text = @"请将设备横屏";
+	_titleLabel.textColor = [UIColor whiteColor];
+	_titleLabel.font = [UIFont boldSystemFontOfSize:22.0];
+	_titleLabel.textAlignment = NSTextAlignmentCenter;
+	[self addSubview:_titleLabel];
+
+	_subtitleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+	_subtitleLabel.text = @"横屏后自动进入游戏";
+	_subtitleLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.7];
+	_subtitleLabel.font = [UIFont systemFontOfSize:15.0];
+	_subtitleLabel.textAlignment = NSTextAlignmentCenter;
+	[self addSubview:_subtitleLabel];
+
+	return self;
+}
+
+- (void)layoutSubviews {
+	[super layoutSubviews];
+
+	CGFloat width = self.bounds.size.width;
+	CGFloat height = self.bounds.size.height;
+
+	CGSize phoneSize = CGSizeMake(64.0, 116.0);
+	_phoneView.bounds = CGRectMake(0.0, 0.0, phoneSize.width, phoneSize.height);
+	_phoneView.center = CGPointMake(width / 2.0, height / 2.0 - 70.0);
+	_homeIndicatorView.frame = CGRectMake((phoneSize.width - 22.0) / 2.0, phoneSize.height - 13.0, 22.0, 4.0);
+
+	_titleLabel.frame = CGRectMake(0.0, CGRectGetMaxY(_phoneView.frame) + 44.0, width, 30.0);
+	_subtitleLabel.frame = CGRectMake(0.0, CGRectGetMaxY(_titleLabel.frame) + 10.0, width, 22.0);
+}
+
+- (void)startAnimating {
+	if (_animating) {
+		return;
+	}
+	_animating = YES;
+
+	// 竖屏 -> 横屏（逆时针 90°）再转回来，循环播放。
+	CABasicAnimation *rotate = [CABasicAnimation animationWithKeyPath:@"transform.rotation.z"];
+	rotate.fromValue = @0.0;
+	rotate.toValue = @(-M_PI_2);
+	rotate.duration = 1.1;
+	rotate.autoreverses = YES;
+	rotate.repeatCount = HUGE_VALF;
+	rotate.removedOnCompletion = NO;
+	rotate.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
+	[_phoneView.layer addAnimation:rotate forKey:@"rotate"];
+}
+
+- (void)stopAnimating {
+	_animating = NO;
+	[_phoneView.layer removeAnimationForKey:@"rotate"];
+}
+
+@end
+
+#pragma mark - 宿主视图控制器
+
 @implementation GodotIOSViewController {
 	EAGLContext *_context;
 	GLuint _framebuffer;
@@ -43,12 +141,16 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	CADisplayLink *_displayLink;
 	GODOT_LIB_STEP_TYPE _step;
 	BOOL _godotInited;
+	BOOL _godotStarted;
+	BOOL _appInBackground;
 	UILabel *_fpsLabel;
 	NSUInteger _fpsFrameCount;
 	CFTimeInterval _fpsLastTime;
 	double _initGodotEndTime;
 	BOOL _firstRunTimingLogged;
 	GodotLoadingView *_loadingView;
+	GodotRotateHintView *_rotateHintView;
+	BOOL _hintShown;
 }
 
 - (void)loadView {
@@ -68,21 +170,157 @@ extern "C" void *eglGetProcAddress(const char *name) {
 
 - (void)viewDidLoad {
 	[super viewDidLoad];
-	[self initOpenGL];
+
+	// 第一屏只判断方向：竖屏提示横屏，横屏后才走 Godot 的生命周期（GL / initGodotOs / godotLibSetup / 帧循环）。
+	NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+	[center addObserver:self
+	           selector:@selector(appDidEnterBackground:)
+	               name:UIApplicationDidEnterBackgroundNotification
+	             object:nil];
+	[center addObserver:self
+	           selector:@selector(appWillEnterForeground:)
+	               name:UIApplicationWillEnterForegroundNotification
+	             object:nil];
+	[center addObserver:self
+	           selector:@selector(deviceOrientationDidChange:)
+	               name:UIDeviceOrientationDidChangeNotification
+	             object:nil];
+	[[UIDevice currentDevice] beginGeneratingDeviceOrientationNotifications];
+
+	[self updateOrientationState];
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+	[super viewDidAppear:animated];
+	[self updateOrientationState];
+}
+
+- (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
+	[super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
+	[coordinator animateAlongsideTransition:nil
+	                             completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+		                             [self updateOrientationState];
+	                             }];
+}
+
+- (void)dealloc {
+	[[NSNotificationCenter defaultCenter] removeObserver:self];
+	[[UIDevice currentDevice] endGeneratingDeviceOrientationNotifications];
+	[_displayLink invalidate];
+	if (_godotInited) {
+		godotLibShutdown();
+	}
+	[EAGLContext setCurrentContext:nil];
+}
+
+#pragma mark - 方向
+
+// 宿主声明支持全部方向（过审需要），游戏本身只在横屏下运行。
+- (BOOL)shouldAutorotate {
+	return YES;
+}
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
+	return UIInterfaceOrientationMaskAll;
+}
+
+- (BOOL)isLandscapeInterface {
+	UIWindowScene *windowScene = self.view.window.windowScene;
+	if (windowScene != nil) {
+		return UIInterfaceOrientationIsLandscape(windowScene.interfaceOrientation);
+	}
+
+	CGSize size = self.view.bounds.size;
+	if (size.width > 0.0 && size.height > 0.0) {
+		return size.width > size.height;
+	}
+
+	UIDeviceOrientation deviceOrientation = [UIDevice currentDevice].orientation;
+	if (UIDeviceOrientationIsValidInterfaceOrientation(deviceOrientation)) {
+		return UIDeviceOrientationIsLandscape(deviceOrientation);
+	}
+
+	// 方向未知时先不启动 Godot，等 viewDidAppear / 布局给出确定方向。
+	return NO;
+}
+
+- (void)deviceOrientationDidChange:(NSNotification *)notification {
+	// 设备方向先于界面方向变化，延后一轮 runloop 再判断界面方向。
+	dispatch_async(dispatch_get_main_queue(), ^{
+		[self updateOrientationState];
+	});
+}
+
+- (void)updateOrientationState {
+	if (![self isLandscapeInterface]) {
+		[self showRotateHint];
+		_displayLink.paused = YES;
+		return;
+	}
+
+	[self hideRotateHint];
+	if (!_godotStarted) {
+		[self startGodot];
+		return;
+	}
+	if (!_appInBackground) {
+		_displayLink.paused = NO;
+	}
+}
+
+- (void)showRotateHint {
+	if (!_rotateHintView) {
+		_rotateHintView = [[GodotRotateHintView alloc] initWithFrame:self.view.bounds];
+		_rotateHintView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+		[self.view addSubview:_rotateHintView];
+	}
+	[_rotateHintView startAnimating];
+	if (_hintShown) {
+		return;
+	}
+	_hintShown = YES;
+	_rotateHintView.hidden = NO;
+	_rotateHintView.alpha = 0.0;
+	[UIView animateWithDuration:0.2
+	                 animations:^{
+		                 self->_rotateHintView.alpha = 1.0;
+	                 }];
+}
+
+- (void)hideRotateHint {
+	if (!_rotateHintView || !_hintShown) {
+		return;
+	}
+	_hintShown = NO;
+	[_rotateHintView stopAnimating];
+	[UIView animateWithDuration:0.25
+	                 animations:^{
+		                 self->_rotateHintView.alpha = 0.0;
+	                 }
+	                 completion:^(BOOL finished) {
+		                 if (!self->_hintShown) {
+			                 self->_rotateHintView.hidden = YES;
+		                 }
+	                 }];
+}
+
+#pragma mark - Godot 生命周期
+
+- (void)startGodot {
+	if (_godotStarted) {
+		return;
+	}
+	_godotStarted = YES;
+	fprintf(stderr, "[iOS timing] launch -> startGodot (landscape): %.3f ms\n", (CACurrentMediaTime() - GodotIOSLaunchTime) * 1000.0);
+
+	if (![self initOpenGL]) {
+		return;
+	}
 	[self initGodot];
 	[GodotImagePicker installWithViewController:self];
 
 	_displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(frame:)];
 	[_displayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
-
-	[[NSNotificationCenter defaultCenter] addObserver:self
-	                                         selector:@selector(appDidEnterBackground:)
-	                                             name:UIApplicationDidEnterBackgroundNotification
-	                                           object:nil];
-	[[NSNotificationCenter defaultCenter] addObserver:self
-	                                         selector:@selector(appWillEnterForeground:)
-	                                             name:UIApplicationWillEnterForegroundNotification
-	                                           object:nil];
 
 	_fpsLabel = [[UILabel alloc] initWithFrame:CGRectZero];
 	_fpsLabel.textColor = [UIColor whiteColor];
@@ -96,13 +334,6 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	[self.view addSubview:_fpsLabel];
 
 	_fpsLastTime = CACurrentMediaTime();
-}
-
-- (void)dealloc {
-	[[NSNotificationCenter defaultCenter] removeObserver:self];
-	[_displayLink invalidate];
-	godotLibShutdown();
-	[EAGLContext setCurrentContext:nil];
 }
 
 - (BOOL)initOpenGL {
@@ -243,9 +474,14 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	[super viewDidLayoutSubviews];
 	_fpsLabel.frame = CGRectMake(12.0, self.view.safeAreaInsets.top + 8.0, 190.0, 24.0);
 	_loadingView.frame = self.view.bounds;
+	_rotateHintView.frame = self.view.bounds;
+
+	[self updateOrientationState];
+
 	GLint w = (GLint)(self.view.bounds.size.width * self.view.contentScaleFactor);
 	GLint h = (GLint)(self.view.bounds.size.height * self.view.contentScaleFactor);
-	if (w != _width || h != _height) {
+	// 竖屏时 Godot 不运行，也不要把竖屏尺寸传给引擎。
+	if (_godotStarted && [self isLandscapeInterface] && (w != _width || h != _height)) {
 		[self resizeFramebuffer];
 	}
 }
@@ -305,7 +541,15 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	_fpsLastTime = timestamp;
 }
 
+- (BOOL)acceptsTouches {
+	// 竖屏提示期间（以及后台）Godot 不运行，不把触摸喂给引擎。
+	return _godotStarted && !_displayLink.paused;
+}
+
 - (void)sendTouch:(UITouch *)touch pressed:(BOOL)pressed {
+	if (![self acceptsTouches]) {
+		return;
+	}
 	CGPoint p = [touch locationInView:self.view];
 	float scale = (float)self.view.contentScaleFactor;
 	float x = (float)p.x * scale;
@@ -325,6 +569,9 @@ extern "C" void *eglGetProcAddress(const char *name) {
 }
 
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+	if (![self acceptsTouches]) {
+		return;
+	}
 	UITouch *touch = [touches anyObject];
 	CGPoint p = [touch locationInView:self.view];
 	float scale = (float)self.view.contentScaleFactor;
@@ -336,14 +583,18 @@ extern "C" void *eglGetProcAddress(const char *name) {
 }
 
 - (void)appDidEnterBackground:(NSNotification *)notification {
+	_appInBackground = YES;
 	_displayLink.paused = YES;
 }
 
 - (void)appWillEnterForeground:(NSNotification *)notification {
-	[EAGLContext setCurrentContext:_context];
+	_appInBackground = NO;
+	if (_context) {
+		[EAGLContext setCurrentContext:_context];
+	}
 	_fpsFrameCount = 0;
 	_fpsLastTime = CACurrentMediaTime();
-	_displayLink.paused = NO;
+	[self updateOrientationState];
 }
 
 @end

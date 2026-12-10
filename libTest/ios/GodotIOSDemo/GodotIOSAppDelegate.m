@@ -10,6 +10,11 @@
 	return YES;
 }
 
+// 声明支持全部方向（过审需要）；游戏本身只在横屏下运行，竖屏由宿主提示用户横屏。
+- (UIInterfaceOrientationMask)application:(UIApplication *)application supportedInterfaceOrientationsForWindow:(UIWindow *)window {
+	return UIInterfaceOrientationMaskAll;
+}
+
 - (UISceneConfiguration *)application:(UIApplication *)application
 	configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
 	                               options:(UISceneConnectionOptions *)options API_AVAILABLE(ios(13.0)) {
