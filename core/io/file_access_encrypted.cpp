@@ -32,6 +32,19 @@
 
 #include "core/variant/variant.h"
 
+// 密钥二次加工：把固定位置的字节替换成固定值。
+// 加密（导出）和解密（运行）都经过 open_and_parse，两端结果一致；
+// 从二进制里静态抠出来的 script_encryption_key 不能直接拿去解密。
+static void _scramble_key(uint8_t *p_key, size_t p_length) {
+	static const uint8_t positions[] = { 2, 7, 13, 18, 23, 28 };
+	static const uint8_t replacements[] = { 0x5A, 0xC3, 0x3C, 0xA5, 0x96, 0x69 };
+	for (size_t i = 0; i < sizeof(positions) / sizeof(positions[0]); i++) {
+		if (positions[i] < p_length) {
+			p_key[positions[i]] = replacements[i];
+		}
+	}
+}
+
 Error FileAccessEncrypted::open_and_parse(Ref<FileAccess> p_base, const Vector<uint8_t> &p_key, Mode p_mode, bool p_with_magic, const Vector<uint8_t> &p_iv) {
 	ERR_FAIL_COND_V_MSG(file.is_valid(), ERR_ALREADY_IN_USE, vformat("Can't open file while another file from path '%s' is open.", file->get_path_absolute()));
 	ERR_FAIL_COND_V(p_key.size() != 32, ERR_INVALID_PARAMETER);
@@ -45,6 +58,7 @@ Error FileAccessEncrypted::open_and_parse(Ref<FileAccess> p_base, const Vector<u
 		writing = true;
 		file = p_base;
 		key = p_key;
+		_scramble_key(key.ptrw(), key.size());
 		if (p_iv.is_empty()) {
 			iv.resize(16);
 			Error err = CryptoCore::generate_random(iv.ptrw(), 16);
@@ -57,6 +71,7 @@ Error FileAccessEncrypted::open_and_parse(Ref<FileAccess> p_base, const Vector<u
 	} else if (p_mode == MODE_READ) {
 		writing = false;
 		key = p_key;
+		_scramble_key(key.ptrw(), key.size());
 
 		if (use_magic) {
 			uint32_t magic = p_base->get_32();

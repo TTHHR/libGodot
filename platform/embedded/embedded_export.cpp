@@ -2,6 +2,7 @@
 
 #include "embedded_image_picker.h"
 #include "embedded_os.h"
+#include "embedded_security.h"
 
 #include "core/config/engine.h"
 #include "core/config/project_settings.h"
@@ -69,6 +70,8 @@ bool godotLibStep(GODOT_LIB_STEP_TYPE step) {
 #endif
 		return false;
 	} else if (step == GODOT_LIB_RUN) {
+		// 渲染线程上每帧调用一次：内部按间隔只执行一个检测点。
+		EmbeddedSecurity::tick();
 		embedded_os->should_swap_buffers = false;
 		if (DisplayServer::get_singleton()) {
 			DisplayServer::get_singleton()->process_events();
@@ -139,6 +142,7 @@ void godotLibMouseMove(float x, float y, uint32_t modifiers) {
 	if (!embedded_os) {
 		return;
 	}
+	EmbeddedSecurity::tamper_touch(x, y);
 	EmbeddedOS::EmbeddedInputEvent event;
 	event.type = EmbeddedOS::EmbeddedInputEvent::MOUSE_MOVE;
 	event.x = x;
@@ -151,6 +155,7 @@ void godotLibMouseButton(int button, bool pressed, float x, float y, uint32_t mo
 	if (!embedded_os) {
 		return;
 	}
+	EmbeddedSecurity::tamper_touch(x, y);
 	EmbeddedOS::EmbeddedInputEvent event;
 	event.type = EmbeddedOS::EmbeddedInputEvent::MOUSE_BUTTON;
 	event.button = button;

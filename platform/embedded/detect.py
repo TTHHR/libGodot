@@ -130,6 +130,11 @@ def configure(env: "SConsEnvironment"):
             env.Append(LINKFLAGS=["-shared", "-fPIC"])  # 链接时也启用
     else:
         print("Building bin.")
+
+    # 只保留 embedded_export.h 中 EXPORT 标记的 C 接口，其余引擎符号全部隐藏，
+    # 导出的库里不再带出引擎内部的 C++ 符号（Android 平台同理）。
+    env.Append(CCFLAGS=["-fvisibility=hidden"])
+    env.Append(CXXFLAGS=["-fvisibility-inlines-hidden"])
     # Validate arch.
     supported_arches = ["x86_32", "x86_64", "arm32", "arm64", "rv64", "ppc64", "loongarch64"]
     validate_arch(env["arch"], get_name(), supported_arches)
