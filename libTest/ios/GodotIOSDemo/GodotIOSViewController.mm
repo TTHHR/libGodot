@@ -151,6 +151,8 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	GodotLoadingView *_loadingView;
 	GodotRotateHintView *_rotateHintView;
 	BOOL _hintShown;
+	BOOL _didRequestLandscape;
+	BOOL _landscapeRequestPending;
 }
 
 - (void)loadView {
@@ -171,7 +173,7 @@ extern "C" void *eglGetProcAddress(const char *name) {
 - (void)viewDidLoad {
 	[super viewDidLoad];
 
-	// 第一屏只判断方向：竖屏提示横屏，横屏后才走 Godot 的生命周期（GL / initGodotOs / godotLibSetup / 帧循环）。
+	// 第一屏只做方向处理：先尝试强制横屏，横屏后才走 Godot 的生命周期（GL / initGodotOs / godotLibSetup / 帧循环）。
 	NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
 	[center addObserver:self
 	           selector:@selector(appDidEnterBackground:)
@@ -186,19 +188,32 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	               name:UIDeviceOrientationDidChangeNotification
 	             object:nil];
 	[[UIDevice currentDevice] beginGeneratingDeviceOrientationNotifications];
-
-	[self updateOrientationState];
 }
 
 - (void)viewDidAppear:(BOOL)animated {
 	[super viewDidAppear:animated];
-	[self updateOrientationState];
+
+	if (_didRequestLandscape) {
+		[self updateOrientationState];
+		return;
+	}
+	_didRequestLandscape = YES;
+
+	if ([self isLandscapeInterface]) {
+		[self updateOrientationState];
+		return;
+	}
+
+	// 启动时主动请求横屏；系统拒绝（例如开了方向锁定）或超时后，再走横屏提示。
+	[self requestLandscapeOrientation];
+	[self scheduleOrientationCheckAfter:1.0];
 }
 
 - (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
 	[super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
 	[coordinator animateAlongsideTransition:nil
 	                             completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
+		                             self->_landscapeRequestPending = NO;
 		                             [self updateOrientationState];
 	                             }];
 }
@@ -251,7 +266,50 @@ extern "C" void *eglGetProcAddress(const char *name) {
 	});
 }
 
+// 主动请求横屏：宿主支持全部方向，这里直接向系统申请把界面转到横屏。
+- (void)requestLandscapeOrientation {
+	UIWindowScene *windowScene = self.view.window.windowScene;
+	if (windowScene == nil) {
+		return;
+	}
+
+	_landscapeRequestPending = YES;
+
+	if (@available(iOS 16.0, *)) {
+		UIWindowSceneGeometryPreferencesIOS *preferences = [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscape];
+		[windowScene requestGeometryUpdateWithPreferences:preferences
+		                                    errorHandler:^(NSError *_Nonnull error) {
+			                                    // 例如系统开了方向锁定：保持 pending，交给超时检查去显示横屏提示。
+			                                    NSLog(@"[iOS host] request landscape failed: %@", error.localizedDescription);
+		                                    }];
+	} else {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+		[[UIDevice currentDevice] setValue:@(UIInterfaceOrientationLandscapeRight) forKey:@"orientation"];
+		[UIViewController attemptRotationToDeviceOrientation];
+#pragma clang diagnostic pop
+	}
+}
+
+// 强制横屏没有成功（系统拒绝或没有发生旋转）时，超时后重新判断方向，仍然不是横屏就显示提示。
+- (void)scheduleOrientationCheckAfter:(NSTimeInterval)delay {
+	__weak GodotIOSViewController *weakSelf = self;
+	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+		GodotIOSViewController *strongSelf = weakSelf;
+		if (!strongSelf) {
+			return;
+		}
+		strongSelf->_landscapeRequestPending = NO;
+		[strongSelf updateOrientationState];
+	});
+}
+
 - (void)updateOrientationState {
+	// 强制横屏请求还没出结果，先不显示提示。
+	if (_landscapeRequestPending) {
+		return;
+	}
+
 	if (![self isLandscapeInterface]) {
 		[self showRotateHint];
 		_displayLink.paused = YES;
