@@ -398,11 +398,15 @@ public class MainActivity extends AppCompatActivity implements GLSurfaceView.Ren
         if (optionsJson == null || optionsJson.isEmpty()) {
             return;
         }
-        JSONObject options = new JSONObject(optionsJson);
-        pendingFormat = "png".equals(options.optString("format", "jpg")) ? "png" : "jpg";
-        pendingQuality = options.optInt("quality", 90);
-        pendingMaxSize = options.optInt("max_size", 2048);
-        pendingAspect = options.optDouble("aspect", 0);
+		try {
+			JSONObject options = new JSONObject(optionsJson);
+			pendingFormat = "png".equals(options.optString("format", "jpg")) ? "png" : "jpg";
+			pendingQuality = options.optInt("quality", 90);
+			pendingMaxSize = options.optInt("max_size", 2048);
+			pendingAspect = options.optDouble("aspect", 0);
+		}catch (Exception e){
+			Log.e("json",""+e);
+		}
     }
 
     private void onImagePicked(Uri uri) {
